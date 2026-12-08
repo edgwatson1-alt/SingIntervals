@@ -1,0 +1,34 @@
+:root {
+  --bg: #f4f1ea;
+  --ink: #1d2340;
+  --muted: #6b7090;
+  --card: #ffffff;
+  --line: #e3dfd4;
+  --primary: #3b6cff;
+  --ok: #1f9d55;
+  --miss: #d64545;
+  --help: #f08c00;
+  --gold: #f5b300;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  /* no 300 ms double-tap-zoom delay, no grey flash on tap */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
