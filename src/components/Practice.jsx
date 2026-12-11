@@ -7,13 +7,16 @@ import { ROUNDS_PER_SET, multiplierFor, scoreAnswer } from '../state/scoring.js'
 import Stave from './Stave.jsx'
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
+// The last question asked, so a new set never opens with the question the last set ended on.
+let lastAsked = null
 
 export default function Practice({ levelNo, settings, onFinish, onQuit }) {
   const level = getLevel(levelNo)
   const range = getVoice(settings.voice)
   // One key per set, so the ear can settle into it.
   const [key] = useState(() => pick(level.keys))
-  const [question, setQuestion] = useState(() => generateQuestion(level, key, range))
+  const [question, setQuestion] = useState(() => generateQuestion(level, key, range, lastAsked))
+  useEffect(() => { lastAsked = question }, [question])
   const [round, setRound] = useState(0)
   const [phase, setPhase] = useState('ask') // 'ask' | 'revealed'
   const [usedHelp, setUsedHelp] = useState(false)

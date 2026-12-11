@@ -80,12 +80,21 @@ function sameQuestion(a, b) {
 /**
  * Pick a question: choose an interval at random (so each interval comes up
  * about equally often), then a random start note and direction for it.
+ *
+ * Never the same exercise twice in a row: when it can, the next question
+ * also changes the interval or direction AND the start note, so it feels
+ * new. If the level is too small for that, it still never repeats the
+ * previous question exactly (unless that is the only question there is).
  */
 export function generateQuestion(level, key, range, prev = null, rng = Math.random) {
-  for (const id of shuffle(level.intervals, rng)) {
-    let cands = candidatesFor(level, key, range, id)
-    if (cands.length > 1) cands = cands.filter((c) => !sameQuestion(c, prev))
-    if (cands.length) return cands[Math.floor(rng() * cands.length)]
+  const fresh = (c) => !prev || ((c.interval.id !== prev.interval.id || c.dir !== prev.dir) && midiOf(c.start) !== midiOf(prev.start))
+  const notSame = (c) => !sameQuestion(c, prev)
+  const any = () => true
+  for (const keep of [fresh, notSame, any]) {
+    for (const id of shuffle(level.intervals, rng)) {
+      const cands = candidatesFor(level, key, range, id).filter(keep)
+      if (cands.length) return cands[Math.floor(rng() * cands.length)]
+    }
   }
   throw new Error(`No questions possible for level ${level.n} in ${key.label}`)
 }

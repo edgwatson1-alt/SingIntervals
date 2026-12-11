@@ -62,6 +62,32 @@ describe('keys', () => {
 })
 
 describe('questions', () => {
+  it('never asks the same exercise twice in a row, in any level, key or voice', () => {
+    const same = (a, b) => a.interval.id === b.interval.id && a.dir === b.dir && midiOf(a.start) === midiOf(b.start)
+    for (const lv of LEVELS) {
+      for (const k of lv.keys.slice(0, 3)) {
+        for (const range of Object.values(VOICES)) {
+          let prev = generateQuestion(lv, k, range)
+          for (let i = 0; i < 40; i++) {
+            const q = generateQuestion(lv, k, range, prev)
+            expect(same(q, prev), `L${lv.n} ${k.id} ${range.id}`).toBe(false)
+            prev = q
+          }
+        }
+      }
+    }
+  })
+  it('when it can, the next question changes the start note and the interval or direction', () => {
+    const lv = LEVELS[LEVELS.length - 1]
+    const k = lv.keys[0]
+    let prev = generateQuestion(lv, k, VOICES.alto)
+    for (let i = 0; i < 100; i++) {
+      const q = generateQuestion(lv, k, VOICES.alto, prev)
+      expect(midiOf(q.start)).not.toBe(midiOf(prev.start))
+      expect(q.interval.id !== prev.interval.id || q.dir !== prev.dir).toBe(true)
+      prev = q
+    }
+  })
   it('level 1 only asks M2/P5 up from C', () => {
     const lv = LEVELS[0]
     for (let i = 0; i < 200; i++) {
